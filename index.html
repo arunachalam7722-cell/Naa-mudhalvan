@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AI Study Planner — Arun</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='%23007aff'/><text x='12' y='16' font-size='10' text-anchor='middle' fill='white' font-family='sans-serif'>SP</text></svg>" alt="logo"/>
+      <div>
+        <h1>AI Study Planner</h1>
+        <p class="muted">Organize • Learn • Win</p>
+      </div>
+    </div>
+
+    <nav>
+      <button id="dashboardBtn" class="nav-btn active">Dashboard</button>
+      <button id="timetableBtn" class="nav-btn">Timetable</button>
+      <button id="todoBtn" class="nav-btn">To-Do</button>
+      <button id="notesBtn" class="nav-btn">Notes</button>
+      <button id="examsBtn" class="nav-btn">Exams</button>
+      <button id="videosBtn" class="nav-btn">Videos</button>
+      <button id="aiBtn" class="nav-btn">AI Doubt</button>
+    </nav>
+
+    <div class="user-actions">
+      <button id="notifyPermission" class="ghost">Enable Notifications</button>
+      <button id="clearAll" class="ghost danger">Clear All</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Dashboard -->
+    <section id="dashboard" class="page">
+      <div class="grid-3">
+        <div class="card">
+          <h3>Today's Plan</h3>
+          <ul id="todayPlan" class="small-list"></ul>
+        </div>
+        <div class="card">
+          <h3>Progress</h3>
+          <div class="stat-row"><span>Tasks Done</span><strong id="statDone">0</strong></div>
+          <div class="stat-row"><span>Notes</span><strong id="statNotes">0</strong></div>
+          <div class="stat-row"><span>Upcoming Exams</span><strong id="statExams">0</strong></div>
+        </div>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div class="actions">
+            <button id="quickAddTask">+ Add Task</button>
+            <button id="quickAddNote">+ Add Note</button>
+            <button id="quickGenerateTT">Generate Timetable</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Upcoming Exams</h3>
+          <ul id="upcomingExams" class="small-list"></ul>
+        </div>
+        <div class="card">
+          <h3>Recent Notes</h3>
+          <ul id="recentNotes" class="small-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timetable -->
+    <section id="timetable" class="page hidden">
+      <div class="card">
+        <h2>Generate Timetable</h2>
+        <form id="ttForm" class="form-grid">
+          <textarea id="subjectsInput" placeholder="Enter subjects & weekly hours, one per line. Example: Math:5" required></textarea>
+          <div>
+            <label>Study days (choose at least 3)</label>
+            <div class="days">
+              <label><input type="checkbox" value="Mon" checked/> Mon</label>
+              <label><input type="checkbox" value="Tue" checked/> Tue</label>
+              <label><input type="checkbox" value="Wed" checked/> Wed</label>
+              <label><input type="checkbox" value="Thu" checked/> Thu</label>
+              <label><input type="checkbox" value="Fri" checked/> Fri</label>
+              <label><input type="checkbox" value="Sat" /> Sat</label>
+              <label><input type="checkbox" value="Sun" /> Sun</label>
+            </div>
+            <small class="muted">Format: SubjectName:hours (hours per week)</small>
+          </div>
+          <div>
+            <label>Daily available hours</label>
+            <input id="dailyHours" type="number" min="1" max="12" value="4"/>
+            <small class="muted">This will help distribute sessions</small>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Generate</button>
+            <button type="button" id="exportTt">Export JSON</button>
+          </div>
+        </form>
+
+        <hr/>
+        <div id="ttGrid" class="tt-grid"></div>
+      </div>
+    </section>
+
+    <!-- To-Do -->
+    <section id="todo" class="page hidden">
+      <div class="card">
+        <h2>To-Do List</h2>
+        <form id="todoForm" class="form-inline">
+          <input id="todoText" placeholder="Add new task..." required/>
+          <select id="todoPriority">
+            <option value="low">Low</option>
+            <option value="med" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+          <button>Add</button>
+        </form>
+        <ul id="todoList" class="todo-list"></ul>
+      </div>
+    </section>
+
+    <!-- Notes -->
+    <section id="notes" class="page hidden">
+      <div class="card">
+        <h2>Notes</h2>
+        <div class="notes-actions">
+          <button id="createNote">+ New Note</button>
+          <button id="summarizeNote">Auto-Summarize Selected</button>
+        </div>
+        <div class="notes-area">
+          <div class="notes-list card small">
+            <ul id="notesList" class="small-list"></ul>
+          </div>
+          <div class="note-edit card">
+            <input id="noteTitle" placeholder="Note title"/>
+            <textarea id="noteBody" placeholder="Write notes here..." rows="12"></textarea>
+            <div class="form-actions">
+              <button id="saveNote">Save Note</button>
+              <button id="deleteNote" class="danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exams -->
+    <section id="exams" class="page hidden">
+      <div class="card">
+        <h2>Exam Schedule</h2>
+        <form id="examForm" class="form-grid">
+          <input id="examTitle" placeholder="Exam name (e.g., Physics Midterm)" required/>
+          <input id="examDate" type="date" required/>
+          <input id="examSubject" placeholder="Subject"/>
+          <div class="form-actions">
+            <button>Add Exam</button>
+            <button type="button" id="exportExams">Export</button>
+          </div>
+        </form>
+
+        <ul id="examList" class="exam-list"></ul>
+      </div>
+    </section>
+
+    <!-- Videos -->
+    <section id="videos" class="page hidden">
+      <div class="card">
+        <h2>Find Explanation Videos (YouTube)</h2>
+        <form id="videoForm" class="form-inline">
+          <input id="videoQuery" placeholder="Topic (e.g., Photosynthesis)"/>
+          <button>Search</button>
+        </form>
+        <p class="muted small">Note: To fetch results from YouTube API, set your API key inside <code>script.js</code> (see YT_API_KEY). CORS and API quota apply.</p>
+        <div id="videoResults" class="video-results"></div>
+      </div>
+    </section>
+
+    <!-- AI Doubt -->
+    <section id="ai" class="page hidden">
+      <div class="card">
+        <h2>AI Doubt Assistant</h2>
+        <div id="chatBox" class="chat-box"></div>
+
+        <form id="chatForm" class="form-inline">
+          <input id="chatInput" placeholder="Ask a question..."/>
+          <button>Ask</button>
+        </form>
+
+        <p class="muted small">This demo uses a built-in fallback. To integrate OpenAI, set up a secure backend proxy and replace <code>callOpenAIProxy</code> in <code>script.js</code>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <small>Made with ❤️ by Arun — AI Study Planner (Demo)</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
